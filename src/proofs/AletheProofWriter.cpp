@@ -160,7 +160,8 @@ void AletheProofWriter::writePLCAssumption()
             // Eagerly write basic bound resolution steps used in lemmas
             // Clauses used to derive one split bound from the other (for both ReLU possible phases)
             String activeBound1 = String( "(step ab1_" ) + constraintNum + " (cl (not " + bEqualsF +
-                                  ")" + tableauLit + "(<= x" + aux + " 0.0)):rule la_generic :args(1 -1 1))\n";
+                                  ")" + tableauLit + "(<= x" + aux +
+                                  " 0.0)):rule la_generic :args(1 -1 1))\n";
             activeBound1 += String( "(step eq" ) + constraintNum + "_a0" + " (cl (not (<= 0.0 x" +
                             b + "))(<= x" + aux + " 0.0)):rule resolution :premises(ab1_" +
                             constraintNum + " ri2_" + constraintNum + " " + tableauEq + "))\n";
@@ -170,8 +171,7 @@ void AletheProofWriter::writePLCAssumption()
                                   " 0.0))):rule la_generic :args(1 1 1 -1))\n";
             activeBound2 += String( "(step eq" ) + constraintNum + "_a1" + " (cl (<= 0.0 x" + b +
                             ")(not (<= x" + aux + " 0.0))):rule resolution :premises(ab2_" +
-                            constraintNum + " " + tableauEq + " l" + f +
-                            "))\n";
+                            constraintNum + " " + tableauEq + " l" + f + "))\n";
 
             String inactiveBound1 = String( "(step ib1_" ) + constraintNum + " (cl (not " +
                                     bEqualsF + ")(not(<= x" + b + " 0.0))(<= x" + f +
@@ -343,18 +343,15 @@ AletheProofWriter::getNegatedSplitsClause( const List<PiecewiseLinearCaseSplit> 
 
 String AletheProofWriter::getBoundAsClause( const Tightening &bound ) const
 {
-    mpq_class boundMpq(bound._value);
+    mpq_class boundMpq( bound._value );
 
-    String boundStr = boundMpq.get_den().get_str() == "1"
-                      ? boundMpq.get_str() + ".0"
-                      : boundMpq.get_str();
+    String boundStr =
+        boundMpq.get_den().get_str() == "1" ? boundMpq.get_str() + ".0" : boundMpq.get_str();
 
     if ( bound._type == Tightening::UB )
-        return String( "(<= x" + std::to_string( bound._variable ) + " " ) +
-                boundStr + ")";
+        return String( "(<= x" + std::to_string( bound._variable ) + " " ) + boundStr + ")";
 
-    return String( "(>= x" + std::to_string( bound._variable ) + " " ) +
-            boundStr + ")";
+    return String( "(>= x" + std::to_string( bound._variable ) + " " ) + boundStr + ")";
 }
 
 bool AletheProofWriter::isSplitActive( const PiecewiseLinearCaseSplit &split ) const
@@ -418,13 +415,12 @@ void AletheProofWriter::writeReluLemma(
     String negatedSplitClause = "";
     String causeBound = getBoundAsClause( Tightening( causingVar, targetBound, causingVarBound ) );
 
-    if ( causingVar == relu->getB() && causingVarBound == Tightening::LB && affectedVar == relu->getAux() &&
-          affectedVarBound == Tightening::UB && targetBound == 0 )
+    if ( causingVar == relu->getB() && causingVarBound == Tightening::LB &&
+         affectedVar == relu->getAux() && affectedVarBound == Tightening::UB && targetBound == 0 )
         // Match the literal used by eq<id>_a0.
         // (>= x 0.0) and (<= 0.0 x) are equivalent
         // arithmetically, but not identical resolution pivots.
-        causeBound = String( "(<= 0.0 x" ) +
-                     std::to_string( causingVar ) + ")";
+        causeBound = String( "(<= 0.0 x" ) + std::to_string( causingVar ) + ")";
 
     // Apply calculations of the Farkas lemma, to prove the causing bound
     farkasStrings( explanations.front(),
@@ -577,11 +573,11 @@ void AletheProofWriter::writeReluLemma(
         String subFarkasClause = String( " (cl (not " ) + causeBound + ")" + conclusion + "(not " +
                                  subConclusion + ")" + tableauLit;
 
-        proofRule += String( "(step ifl" ) + id + subFarkasClause +
-                     "):rule la_generic :args(1 1 -1 -1))\n";
+        proofRule +=
+            String( "(step ifl" ) + id + subFarkasClause + "):rule la_generic :args(1 1 -1 -1))\n";
 
-        proofRuleRes += pref + +" e" + std::to_string( identifierInt - ( _n - _m ) ) + " ifl" + id + " ts" + id + " eq" +
-                        identifier + "_a0 ri1_" + identifier + "))\n";
+        proofRuleRes += pref + +" e" + std::to_string( identifierInt - ( _n - _m ) ) + " ifl" + id +
+                        " ts" + id + " eq" + identifier + "_a0 ri1_" + identifier + "))\n";
     }
     // If ub of b is positive, then propagate to f
     else if ( causingVar == b && causingVarBound == Tightening::UB && affectedVar == f &&
@@ -608,8 +604,8 @@ void AletheProofWriter::writeReluLemma(
         proofRule +=
             String( "(step ifl" ) + id + subFarkasClause + "):rule la_generic :args(1 1 -1 1))\n";
 
-        proofRuleRes += pref + " e" + std::to_string( identifierInt - ( _n - _m ) ) + " ifl" + id + " ts" + id + " eq" +
-                        identifier + "_a0 ri1_" + identifier + "))\n";
+        proofRuleRes += pref + " e" + std::to_string( identifierInt - ( _n - _m ) ) + " ifl" + id +
+                        " ts" + id + " eq" + identifier + "_a0 ri1_" + identifier + "))\n";
     }
 
     if ( matched )
@@ -669,9 +665,7 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
     {
         mpq_class lemmaMultiplier( 1 );
         mpq_add(
-                explainedRow[explainedVar],
-                explainedRow[explainedVar],
-                lemmaMultiplier.get_mpq_t() );
+            explainedRow[explainedVar], explainedRow[explainedVar], lemmaMultiplier.get_mpq_t() );
     }
 
     farkasClause = "";
@@ -709,10 +703,9 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             _groundBoundManager.getGroundBoundEntryUpToId( i, boundType, entryId );
 
         int lemId = gbEntry->lemma ? gbEntry->lemma->getId() : -1;
-        mpq_class boundMpq(gbEntry->val);
-        String boundStr = boundMpq.get_den().get_str() == "1"
-                          ? boundMpq.get_str() + ".0"
-                          : boundMpq.get_str();
+        mpq_class boundMpq( gbEntry->val );
+        String boundStr =
+            boundMpq.get_den().get_str() == "1" ? boundMpq.get_str() + ".0" : boundMpq.get_str();
 
         bool isLemmaIncluded = lemId >= 0 && gbEntry->lemma->getToCheck();
         bool useSplitBound = ( lemId < 0 && gbEntry->isPhaseFixing );
@@ -721,11 +714,9 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
 
         // Add the bound itself to the clause
         if ( useEntryUpperBound )
-            ineqString = String( "(not (<= x" + std::to_string( i ) + " " ) +
-                    boundStr + ")) ";
+            ineqString = String( "(not (<= x" + std::to_string( i ) + " " ) + boundStr + ")) ";
         else
-            ineqString = String( "(not (<= " ) + boundStr + " x" +
-                         std::to_string( i ) + ")) ";
+            ineqString = String( "(not (<= " ) + boundStr + " x" + std::to_string( i ) + ")) ";
 
         // Add the bound coefficient only if the generic rule is used
         if ( !GlobalConfiguration::DEDICATED_ALETHE_RULE )

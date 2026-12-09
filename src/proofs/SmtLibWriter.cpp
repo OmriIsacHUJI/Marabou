@@ -30,10 +30,13 @@ SmtLibWriter::convertToSmtLib( unsigned numOfTableauRows,
 
     // Write with SmtLibWriter
     unsigned b, f;
-    bool proofs = GlobalConfiguration::WRITE_ALETHE_PROOF &&  Options::get()->getBool( Options::PRODUCE_PROOFS );
+    bool proofs = GlobalConfiguration::WRITE_ALETHE_PROOF &&
+                  Options::get()->getBool( Options::PRODUCE_PROOFS );
     unsigned participatingVars = numOfVariables - ( proofs ? numOfTableauRows : 0 );
-    Vector<double> slicedUpper = Vector<double>(upperBounds.begin(), upperBounds.begin() + participatingVars );
-    Vector<double> slicedLower = Vector<double>(lowerBounds.begin(), lowerBounds.begin() + participatingVars );
+    Vector<double> slicedUpper =
+        Vector<double>( upperBounds.begin(), upperBounds.begin() + participatingVars );
+    Vector<double> slicedLower =
+        Vector<double>( lowerBounds.begin(), lowerBounds.begin() + participatingVars );
 
     SmtLibWriter::addHeader( participatingVars, instance );
     SmtLibWriter::addGroundUpperBounds( slicedUpper, instance );
@@ -46,7 +49,7 @@ SmtLibWriter::convertToSmtLib( unsigned numOfTableauRows,
         tableauRow = SparseUnsortedList();
         SparseUnsortedList filteredList = SparseUnsortedList();
         unsigned auxIndex = numOfVariables - numOfTableauRows + i;
-        if (proofs )
+        if ( proofs )
         {
             ASSERT( lowerBounds[auxIndex] == upperBounds[auxIndex] );
         }
@@ -348,7 +351,9 @@ void SmtLibWriter::addLeakyReLUConstraint( unsigned b,
             signedValue( -slope ) + "))\n" );
 }
 
-void SmtLibWriter::addTableauRow( const SparseUnsortedList &row, double scalar ,List<String> &instance )
+void SmtLibWriter::addTableauRow( const SparseUnsortedList &row,
+                                  double scalar,
+                                  List<String> &instance )
 {
     unsigned size = row.getSize();
 
@@ -360,15 +365,14 @@ void SmtLibWriter::addTableauRow( const SparseUnsortedList &row, double scalar ,
     if ( !size )
         return;
 
-    Vector<SparseUnsortedList::Entry> rowVec = Vector<SparseUnsortedList::Entry>( row.begin(), row.end() );
+    Vector<SparseUnsortedList::Entry> rowVec =
+        Vector<SparseUnsortedList::Entry>( row.begin(), row.end() );
 
-    std::sort(
-            rowVec.begin(),
-            rowVec.end(),
-            []( SparseUnsortedList::Entry a,
-                SparseUnsortedList::Entry b ) {
-                return a._index <  b._index;
-            } );
+    std::sort( rowVec.begin(),
+               rowVec.end(),
+               []( SparseUnsortedList::Entry a, SparseUnsortedList::Entry b ) {
+                   return a._index < b._index;
+               } );
 
     mpq_class mpqScalar( scalar );
     String scalarString = mpqScalar.get_str();

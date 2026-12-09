@@ -95,7 +95,8 @@ public:
     /*
       Adds a line representing a Tableau Row, in SMTLIB format, to the SMTLIB instance
     */
-    static void addTableauRow( const SparseUnsortedList &row, double scalar, List<String> &instance );
+    static void
+    addTableauRow( const SparseUnsortedList &row, double scalar, List<String> &instance );
 
     /*
      Adds a line representing an equation , in SMTLIB format, to the SMTLIB instance
