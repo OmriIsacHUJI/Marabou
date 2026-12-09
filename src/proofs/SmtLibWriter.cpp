@@ -30,16 +30,27 @@ SmtLibWriter::convertToSmtLib( unsigned numOfTableauRows,
 
     // Write with SmtLibWriter
     unsigned b, f;
+    bool proofs = GlobalConfiguration::WRITE_ALETHE_PROOF &&  Options::get()->getBool( Options::PRODUCE_PROOFS );
+    unsigned participatingVars = numOfVariables - ( proofs ? numOfTableauRows : 0 );
+    Vector<double> slicedUpper = Vector<double>(upperBounds.begin(), upperBounds.begin() + participatingVars );
+    Vector<double> slicedLower = Vector<double>(lowerBounds.begin(), lowerBounds.begin() + participatingVars );
 
-    SmtLibWriter::addHeader( numOfVariables, instance );
-    SmtLibWriter::addGroundUpperBounds( upperBounds, instance );
-    SmtLibWriter::addGroundLowerBounds( lowerBounds, instance );
+    SmtLibWriter::addHeader( participatingVars, instance );
+    SmtLibWriter::addGroundUpperBounds( slicedUpper, instance );
+    SmtLibWriter::addGroundLowerBounds( slicedLower, instance );
 
     auto tableauRow = SparseUnsortedList();
 
     for ( unsigned i = 0; i < numOfTableauRows; ++i )
     {
         tableauRow = SparseUnsortedList();
+        SparseUnsortedList filteredList = SparseUnsortedList();
+        unsigned auxIndex = numOfVariables - numOfTableauRows + i;
+        if (proofs )
+        {
+            ASSERT( lowerBounds[auxIndex] == upperBounds[auxIndex] );
+        }
+
         tableau->getRow( i, &tableauRow );
 
         // Fix correct size
@@ -47,7 +58,19 @@ SmtLibWriter::convertToSmtLib( unsigned numOfTableauRows,
             for ( auto it = tableauRow.begin(); it != tableauRow.end(); ++it )
                 tableauRow.incrementSize();
 
-        SmtLibWriter::addTableauRow( tableauRow, instance );
+        if ( proofs )
+        {
+            for ( const auto &entry : tableauRow )
+                if ( entry._index < numOfVariables - numOfTableauRows )
+                {
+                    filteredList.append( entry._index, entry._value );
+                    filteredList.incrementSize();
+                }
+        }
+        else
+            filteredList = tableauRow;
+        double scalar = proofs ? lowerBounds[auxIndex] : 0.0;
+        SmtLibWriter::addTableauRow( filteredList, scalar, instance );
     }
 
     for ( const auto &eq : additionalEquations )
@@ -325,7 +348,7 @@ void SmtLibWriter::addLeakyReLUConstraint( unsigned b,
             signedValue( -slope ) + "))\n" );
 }
 
-void SmtLibWriter::addTableauRow( const SparseUnsortedList &row, List<String> &instance )
+void SmtLibWriter::addTableauRow( const SparseUnsortedList &row, double scalar ,List<String> &instance )
 {
     unsigned size = row.getSize();
 
@@ -337,14 +360,28 @@ void SmtLibWriter::addTableauRow( const SparseUnsortedList &row, List<String> &i
     if ( !size )
         return;
 
-    String assertRowLine = "(assert (= 0.0 ";
+    Vector<SparseUnsortedList::Entry> rowVec = Vector<SparseUnsortedList::Entry>( row.begin(), row.end() );
+
+    std::sort(
+            rowVec.begin(),
+            rowVec.end(),
+            []( SparseUnsortedList::Entry a,
+                SparseUnsortedList::Entry b ) {
+                return a._index <  b._index;
+            } );
+
+    mpq_class mpqScalar( scalar );
+    String scalarString = mpqScalar.get_str();
+    scalarString = mpqScalar.get_den().get_str() == "1" ? scalarString + ".0" : scalarString;
+
+    String assertRowLine = String( "(assert (= " ) + scalarString + " ";
 
     if ( row.getSize() > 1 )
         assertRowLine += "(+";
 
-    auto entry = row.begin();
+    auto entry = rowVec.begin();
 
-    for ( ; entry != row.end(); ++entry )
+    for ( ; entry != rowVec.end(); ++entry )
     {
         if ( entry->_value == 0 )
             continue;

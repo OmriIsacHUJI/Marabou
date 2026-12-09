@@ -39,7 +39,7 @@ public:
         SmtLibWriter::addHeader( 2, instance );
         SmtLibWriter::addGroundUpperBounds( groundUpperBounds, instance );
         SmtLibWriter::addGroundLowerBounds( groundLowerBounds, instance );
-        SmtLibWriter::addTableauRow( sparseRow, instance );
+        SmtLibWriter::addTableauRow( sparseRow, 0.0, instance );
         SmtLibWriter::addReLUConstraint( 0, 1, PHASE_NOT_FIXED, instance );
         SmtLibWriter::addSignConstraint( 0, 1, PHASE_NOT_FIXED, instance );
         SmtLibWriter::addAbsConstraint( 0, 1, PHASE_NOT_FIXED, instance );

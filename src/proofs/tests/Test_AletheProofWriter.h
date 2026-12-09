@@ -48,9 +48,9 @@ public:
     void test_alethe_assumption_writing()
     {
         // Construct all required info.
-        Vector<double> ubs = { 1, 1, 1, 0 };
-        Vector<double> lbs = { 0, 0, 0, 0 };
-        Vector<double> rows = { 1, 2, -1, 0, 1, -1, 1, 1 };
+        Vector<double> ubs = { 1, 1, 1, 0, 0, 0 }; // Last two are ghost aux variables
+        Vector<double> lbs = { 0, 0, 0, 0, 0, 0 };
+        Vector<double> rows = { 1, 2, -1, 0, 0, 0, 1, -1, 1, 1, 0, 0 };
 
         unsigned n = ubs.size();
         unsigned m = 2;
