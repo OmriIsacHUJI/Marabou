@@ -947,6 +947,9 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             farkasParticipants += String( "e" + std::to_string( entry._index ) ) + " ";
         }
 
+    String eqClause = farkasClause;
+    farkasClause = "";
+
     for ( unsigned i = 0; i < nWithoutTableauAuxVars; ++i )
     {
         // Deduce the participating bounds, either derived from lemmas, splits, or from the input
@@ -981,17 +984,26 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             ineqString = String( "(not (<= " ) + boundStr + " x" +
                          std::to_string( i ) + ")) ";
 
+        // These Aux vars are shorthands for equations, so their coefficient needs to be written
+        bool isPreprocessingAux = _preprocessingReluAuxVars.exists( i ) ||
+                ( i >= nWithoutTableauAuxVars - _plc.size() - _numOfInequalities &&
+                i < _numOfInequalities - _plc.size() );
+
         // Add the bound coefficient only if the generic rule is used
-        if ( !GlobalConfiguration::DEDICATED_ALETHE_RULE )
+        if ( !GlobalConfiguration::DEDICATED_ALETHE_RULE || isPreprocessingAux )
             farkasArgs += temp.get_str() + " ";
+
+        // Keep correct ordering
+        String &targetClause = GlobalConfiguration::DEDICATED_ALETHE_RULE && isPreprocessingAux ?
+                eqClause : farkasClause;
 
         // Use the bound if it is learned by a lemma, or by a split
         if ( isLemmaIncluded || useSplitBound )
-            farkasClause += ineqString;
+            targetClause += ineqString;
         // If an input bound is used, then add it by its name
         else
         {
-            farkasClause += String( "(not " ) + boundString + std::to_string( i ) + ") ";
+            targetClause += String( "(not " ) + boundString + std::to_string( i ) + ") ";
             farkasParticipants += boundString + std::to_string( i ) + " ";
         }
 
@@ -1027,6 +1039,9 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
     for ( const auto num : explainedRow )
         mpq_clear( num );
 
+    String boundClause = farkasClause;
+    farkasClause = "";
+
     // Add proof terms for all splits in node path, with 0 argument for those that are not
     // actually used Enables elaboration in Carcara
     if ( node && GlobalConfiguration::ALETHE_ELABORATE_TERMS )
@@ -1052,6 +1067,11 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             splitDeps.append( caseSplit.getBoundTightenings().front() );
         }
     }
+
+    if ( GlobalConfiguration::DEDICATED_ALETHE_RULE )
+        farkasClause = eqClause + farkasClause + boundClause;
+    else
+        farkasClause = eqClause + boundClause + farkasClause;
 
     if ( isLemma && _idToSplits.exists( entryId ) )
         _idToSplits[entryId] = splitDeps;
@@ -1242,7 +1262,7 @@ void AletheProofWriter::collectEquationProofTerms( const std::map<unsigned,
         const bool useUpper = result._type != Tightening::UB ? ratio < 0 : ratio > 0;
         const Tightening::BoundType type = useUpper ? Tightening::UB : Tightening::LB;
         double value = 0;
-        ASSERT( preprocessingBoundValue( variable, type, value ) );
+        preprocessingBoundValue( variable, type, value );
         const String premise = preprocessingBoundPremise( variable, type );
         ASSERT( premise.length() != 0 );
 
