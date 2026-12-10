@@ -686,10 +686,10 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             farkasArgs += temp.get_str() + " ";
             farkasParticipants += String( "e" + std::to_string( entry._index ) ) + " ";
         }
-        
+
     String eqClause = farkasClause;
     farkasClause = "";
-	
+
     for ( unsigned i = 0; i < _n - _m; ++i )
     {
         // Deduce the participating bounds, either derived from lemmas, splits, or from the input
@@ -766,7 +766,7 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
 
     String boundsClause = farkasClause;
     farkasClause = "";
-	
+
     for ( const auto num : explainedRow )
         mpq_clear( num );
 
@@ -795,13 +795,12 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             splitDeps.append( caseSplit.getBoundTightenings().front() );
         }
     }
-    
+
     if ( GlobalConfiguration::DEDICATED_ALETHE_RULE )
         farkasClause = eqClause + farkasClause + boundsClause;
     else
         farkasClause = eqClause + boundsClause + farkasClause;
-	
-	
+
     if ( isLemma && _idToSplits.exists( entryId ) )
         _idToSplits[entryId] = splitDeps;
     else if ( isLemma )
