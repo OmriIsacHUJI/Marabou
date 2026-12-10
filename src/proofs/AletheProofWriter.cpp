@@ -993,17 +993,19 @@ void AletheProofWriter::farkasStrings( const SparseUnsortedList &expl,
             ineqString = String( "(not (<= " ) + boundStr + " x" + std::to_string( i ) + ")) ";
 
         // These Aux vars are shorthands for equations, so their coefficient needs to be written
-        bool isPreprocessingAux = _preprocessingReluAuxVars.exists( i ) ||
-                ( i >= nWithoutTableauAuxVars - _plc.size() - _numOfInequalities &&
-                i < _numOfInequalities - _plc.size() );
+        bool isPreprocessingAux =
+            _preprocessingReluAuxVars.exists( i ) ||
+            ( i >= nWithoutTableauAuxVars - _plc.size() - _numOfInequalities &&
+              i < _numOfInequalities - _plc.size() );
 
         // Add the bound coefficient only if the generic rule is used
         if ( !GlobalConfiguration::DEDICATED_ALETHE_RULE || isPreprocessingAux )
             farkasArgs += temp.get_str() + " ";
 
         // Keep correct ordering
-        String &targetClause = GlobalConfiguration::DEDICATED_ALETHE_RULE && isPreprocessingAux ?
-                eqClause : farkasClause;
+        String &targetClause = GlobalConfiguration::DEDICATED_ALETHE_RULE && isPreprocessingAux
+                                 ? eqClause
+                                 : farkasClause;
 
         // Use the bound if it is learned by a lemma, or by a split
         if ( isLemmaIncluded || useSplitBound )
